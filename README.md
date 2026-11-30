@@ -8,6 +8,12 @@
 
 击杀感染者攒积分 → 触发抽卡 → **银 / 金 / 棱彩** 三选一强化，越打越强，一局滚雪球。共 **30 个技能**，部分可叠加，每人每局 2 次重抽。
 
+## 安装教程（服务器 + 玩家电脑，7 种语言）
+
+[简体中文](docs/i18n/INSTALL_zh-CN.md) · [繁體中文](docs/i18n/INSTALL_zh-TW.md) · [English](docs/i18n/INSTALL_en.md) · [日本語](docs/i18n/INSTALL_ja.md) · [한국어](docs/i18n/INSTALL_ko.md) · [Français](docs/i18n/INSTALL_fr.md) · [Deutsch](docs/i18n/INSTALL_de.md)
+
+玩家资源包 `l4d2_hextech_client.vpk` 在 Releases 页面下载，放进 `left4dead2\addons\` 即可（也可以不装，进服时服务器自动下载卡面）。
+
 ---
 
 ## 玩法
