@@ -1,0 +1,5 @@
+server/
+tools/
+*.smx.bak
+addons/sourcemod/plugins/*.smx
+!addons/sourcemod/plugins/.gitkeep
