@@ -16,7 +16,7 @@
 #include <sdktools>
 #include <sdkhooks>
 
-#define PLUGIN_VERSION "1.0.0"
+#define PLUGIN_VERSION "1.1.0"
 #define MAX_AUGMENTS 30
 
 // 稀有度
@@ -117,6 +117,7 @@ ConVar g_cvRerollsPerGame;
 ConVar g_cvGoldChance;
 ConVar g_cvPrismaticChance;
 ConVar g_cvDebug;
+ConVar g_cvCardUI;
 
 // 玩家数据
 int  g_Points[MAXPLAYERS + 1];
@@ -154,6 +155,7 @@ public void OnPluginStart()
     g_cvGoldChance = CreateConVar("sm_hextech_gold_chance", "0.30", "金色概率 0-1");
     g_cvPrismaticChance = CreateConVar("sm_hextech_prismatic_chance", "0.10", "棱彩概率 0-1, 银色=剩余");
     g_cvDebug = CreateConVar("sm_hextech_debug", "0", "调试日志");
+    g_cvCardUI = CreateConVar("sm_hextech_cardui", "1", "中央卡牌UI (屏幕overlay卡面) 1=开 0=关(纯菜单)");
 
     AutoExecConfig(true, "l4d2_hextech");
 
@@ -180,6 +182,54 @@ public void OnPluginStart()
     for (int i = 1; i <= MaxClients; i++) {
         if (IsClientInGame(i)) OnClientPutInServer(i);
     }
+}
+
+// ---------- 中央卡牌 UI (v1.1) ----------
+// 原理: 服务器通过 downloads 表把三张卡面材质 (materials/hextech/card_*.vtf/.vmt)
+// 发给进服玩家; 抽卡时用 r_screenoverlay 在屏幕中央显示对应稀有度的彩色卡面,
+// 中央文字同步列出本次 3 个技能; 选择仍由菜单的 1/2/3 键位完成 (与卡面位置对应)。
+// 客户端没有材质时 overlay 自动不显示, 菜单照常工作 (回退 v1.0 体验)。
+public void OnMapStart()
+{
+    AddFileToDownloadsTable("materials/hextech/card_silver.vtf");
+    AddFileToDownloadsTable("materials/hextech/card_silver.vmt");
+    AddFileToDownloadsTable("materials/hextech/card_gold.vtf");
+    AddFileToDownloadsTable("materials/hextech/card_gold.vmt");
+    AddFileToDownloadsTable("materials/hextech/card_prismatic.vtf");
+    AddFileToDownloadsTable("materials/hextech/card_prismatic.vmt");
+}
+
+void ShowCardOverlay(int client, int rarity)
+{
+    if (!g_cvCardUI.BoolValue || IsFakeClient(client)) return;
+    char mat[48];
+    if (rarity == RARITY_PRISMATIC) mat = "hextech/card_prismatic";
+    else if (rarity == RARITY_GOLD) mat = "hextech/card_gold";
+    else mat = "hextech/card_silver";
+    ClientCommand(client, "r_screenoverlay \"%s\"", mat);
+}
+
+void ClearCardOverlay(int client)
+{
+    if (!g_cvCardUI.BoolValue || client <= 0 || !IsClientInGame(client) || IsFakeClient(client)) return;
+    ClientCommand(client, "r_screenoverlay \"\"");
+}
+
+void ShowCardsCenterText(int client, int rarity, int offerCount)
+{
+    char rarityName[16];
+    if (rarity == RARITY_PRISMATIC) rarityName = "棱彩";
+    else if (rarity == RARITY_GOLD) rarityName = "金色";
+    else rarityName = "银色";
+    char buf[512];
+    Format(buf, sizeof(buf), "— %s阶海克斯 · 三选一 —", rarityName);
+    for (int i = 0; i < offerCount; i++) {
+        int id = g_CurrentOffer[client][i];
+        if (id < 0) continue;
+        Format(buf, sizeof(buf), "%s\n[%d] %s — %s", buf, i + 1, g_AugName[id], g_AugDesc[id]);
+    }
+    Format(buf, sizeof(buf), "%s\n按菜单数字键 1 / 2 / 3 选择", buf);
+    PrintCenterText(client, "%s", buf);
 }
 
 public void OnClientPutInServer(int client)
@@ -653,14 +703,17 @@ void OpenDraft(int client)
     menu.ExitButton = false;
     menu.Display(client, 30);
     g_DraftOpen[client] = true;
+    ShowCardOverlay(client, rarity);
+    ShowCardsCenterText(client, rarity, offerCount);
     PrintToChat(client, "%s[海克斯]\x01 出现 %s 阶强化! 请在菜单中三选一", color, rarityName);
 }
 
 public int Menu_Draft(Menu menu, MenuAction action, int client, int param2)
 {
-    if (action == MenuAction_End) { delete menu; if (client > 0) g_DraftOpen[client] = false; }
+    if (action == MenuAction_End) { delete menu; if (client > 0) { g_DraftOpen[client] = false; ClearCardOverlay(client); } }
     else if (action == MenuAction_Select) {
         g_DraftOpen[client] = false;
+        ClearCardOverlay(client);
         char info[16]; menu.GetItem(param2, info, sizeof(info));
         if (StrEqual(info, "skip")) { PrintToChat(client, "\x04[海克斯]\x01 已保留抽卡机会, 随时输入 !hex 继续"); return 0; }
         if (StrEqual(info, "reroll")) {
@@ -685,7 +738,7 @@ public int Menu_Draft(Menu menu, MenuAction action, int client, int param2)
         if (g_DraftsAvailable[client] > 0) PrintToChat(client, "\x04[海克斯]\x01 你还有 %d 次抽卡机会, 输入 !hex 继续", g_DraftsAvailable[client]);
     }
     else if (action == MenuAction_Cancel) {
-        if (client > 0) g_DraftOpen[client] = false;
+        if (client > 0) { g_DraftOpen[client] = false; ClearCardOverlay(client); }
     }
     return 0;
 }

@@ -71,6 +71,14 @@ if (Test-Path $spcomp) {
     throw "既没有 spcomp.exe 也没有预编译 .smx, 无法安装插件"
 }
 
+# ---------- 3.5 中央卡牌UI材质 (v1.1) ----------
+# 复制卡面材质到服务器目录: 插件会通过 downloads 表自动发给进服玩家
+if (Test-Path "$ModRoot\materials\hextech") {
+    New-Item -ItemType Directory -Force -Path "$GameDir\materials\hextech" | Out-Null
+    Copy-Item "$ModRoot\materials\hextech\*" "$GameDir\materials\hextech\" -Force
+    Write-Host "已安装中央卡牌UI材质 (银/金/棱彩)"
+}
+
 # ---------- 4. 配置 ----------
 New-Item -ItemType Directory -Force -Path "$GameDir\cfg\sourcemod" | Out-Null
 Copy-Item "$ModRoot\cfg\sourcemod\l4d2_hextech.cfg" "$GameDir\cfg\sourcemod\" -Force

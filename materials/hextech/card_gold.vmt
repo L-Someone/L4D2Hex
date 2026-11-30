@@ -1,0 +1,7 @@
+"UnlitGeneric"
+{
+	"$basetexture" "hextech/card_gold"
+	"$translucent" "1"
+	"$no_fullbright" "1"
+	"$ignorez" "1"
+}

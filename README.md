@@ -2,7 +2,9 @@
 
 > Left 4 Dead 2 Hextech Augments — 仿《英雄联盟》斗魂竞技场海克斯强化符文的三选一抽卡服务器插件
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue) ![SourceMod](https://img.shields.io/badge/SourceMod-1.11%2B-orange) ![Game](https://img.shields.io/badge/game-L4D2-red)
+![Version](https://img.shields.io/badge/version-1.1.0-blue) ![SourceMod](https://img.shields.io/badge/SourceMod-1.11%2B-orange) ![Game](https://img.shields.io/badge/game-L4D2-red)
+
+**v1.1 新增：屏幕中央卡牌 UI** —— 抽卡时屏幕中央显示对应稀有度的彩色卡面（银色银灰底 / 金色金黄底 / 棱彩虹光底，样式见 `client_preview/`），中央文字同步列出 3 个技能，按菜单数字键 1/2/3 选择。卡面材质由服务器通过 downloads 表自动发给进服玩家，无需手动装客户端；没收到材质的玩家自动回退左侧菜单，不影响游玩。用 `sm_hextech_cardui 0` 可关。
 
 击杀感染者攒积分 → 触发抽卡 → **银 / 金 / 棱彩** 三选一强化，越打越强，一局滚雪球。共 **30 个技能**，部分可叠加，每人每局 2 次重抽。
 
@@ -96,6 +98,7 @@ cd <服务器>/left4dead2/addons/sourcemod/scripting && ./spcomp64 l4d2_hextech.
 | `sm_hextech_gold_chance` | 0.30 | 金色概率 |
 | `sm_hextech_prismatic_chance` | 0.10 | 棱彩概率 |
 | `sm_hextech_debug` | 0 | 调试日志 |
+| `sm_hextech_cardui` | 1 | 中央卡牌 UI 开关（0 = 纯菜单） |
 
 改完在控制台执行 `sm plugins reload l4d2_hextech` 生效。
 
@@ -107,7 +110,10 @@ cd <服务器>/left4dead2/addons/sourcemod/scripting && ./spcomp64 l4d2_hextech.
 ├── addons/sourcemod/scripting/l4d2_hextech.sp   # 插件源码 (核心)
 ├── addons/sourcemod/plugins/l4d2_hextech.smx    # 编译好的插件 (本地打包版含, GitHub版运行install自动编译)
 ├── cfg/sourcemod/l4d2_hextech.cfg               # 配置模板
+├── materials/hextech/card_*.vtf/.vmt           # 中央卡牌UI卡面材质 (银/金/棱彩, 服务器自动下发)
+├── client_preview/card_*.png                    # 卡面设计预览图
 ├── docs/AUGMENTS.md                             # 30个技能图鉴
+├── docs/CARD_UI_DESIGN.md                       # 中央卡牌UI设计规格 (v2彩色卡面)
 ├── docs/SERVER_SETUP_WINDOWS.md                 # Windows开服图文详解/排错
 ├── install.bat / install.ps1                    # Windows 一键安装
 ├── start_server.bat                             # Windows 一键开服
